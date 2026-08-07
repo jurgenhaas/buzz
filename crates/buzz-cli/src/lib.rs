@@ -310,7 +310,7 @@ buzz agents archive <PUBKEY> --reason retired\n  \
 buzz agents archive <PUBKEY> --reason bot-rebuilt --replaced-by <NEW_PUBKEY>"
     )]
     Archive {
-        /// Target identity pubkey (hex)
+        /// Target identity pubkey (hex or npub)
         target_pubkey: String,
         /// Machine-readable reason code, max 64 UTF-8 bytes
         #[arg(long)]
@@ -326,7 +326,7 @@ buzz agents archive <PUBKEY> --reason bot-rebuilt --replaced-by <NEW_PUBKEY>"
     #[command(after_help = "Examples:\n  \
 buzz agents unarchive <PUBKEY> --reason returned")]
     Unarchive {
-        /// Target identity pubkey (hex)
+        /// Target identity pubkey (hex or npub)
         target_pubkey: String,
         /// Machine-readable reason code, max 64 UTF-8 bytes
         #[arg(long)]
@@ -655,7 +655,7 @@ pub enum ChannelsCmd {
         /// Channel UUID
         #[arg(long)]
         channel: String,
-        /// Member pubkey (64-char hex)
+        /// Member pubkey (64-char hex or npub)
         #[arg(long)]
         pubkey: String,
         /// Member role (owner, admin, member, guest, bot)
@@ -668,7 +668,7 @@ pub enum ChannelsCmd {
         /// Channel UUID
         #[arg(long)]
         channel: String,
-        /// Member pubkey (64-char hex)
+        /// Member pubkey (64-char hex or npub)
         #[arg(long)]
         pubkey: String,
     },
@@ -783,7 +783,7 @@ pub enum DmsCmd {
     },
     /// Open a new direct message with one or more users
     Open {
-        /// User pubkey(s) to DM (64-char hex, 1-8)
+        /// User pubkey(s) to DM (64-char hex or npub, 1-8)
         #[arg(long = "pubkey")]
         pubkeys: Vec<String>,
     },
@@ -792,7 +792,7 @@ pub enum DmsCmd {
         /// DM conversation UUID
         #[arg(long)]
         channel: String,
-        /// User pubkey to add (64-char hex)
+        /// User pubkey to add (64-char hex or npub)
         #[arg(long)]
         pubkey: String,
     },
@@ -808,7 +808,7 @@ pub enum DmsCmd {
 pub enum UsersCmd {
     /// Look up user profiles by pubkey or name
     Get {
-        /// User pubkey(s) to look up (64-char hex). Omit for your own profile
+        /// User pubkey(s) to look up (64-char hex or npub). Omit for your own profile
         #[arg(long = "pubkey")]
         pubkeys: Vec<String>,
         /// Search by display name (case-insensitive substring match)
@@ -836,7 +836,7 @@ pub enum UsersCmd {
     },
     /// Get presence status for users
     Presence {
-        /// Comma-separated pubkeys (64-char hex)
+        /// Comma-separated pubkeys (64-char hex or npub)
         #[arg(long)]
         pubkeys: String,
     },
@@ -1834,7 +1834,7 @@ pub enum ModerationCmd {
         after_help = "Examples:\n  buzz moderation ban --pubkey <HEX>\n  buzz moderation ban --pubkey <HEX> --expires-in 604800 --reason \"repeated spam\""
     )]
     Ban {
-        /// Target member pubkey (hex)
+        /// Target member pubkey (hex or npub)
         #[arg(long)]
         pubkey: String,
         /// Ban duration in seconds from now (omit for a permanent ban)
@@ -1849,7 +1849,7 @@ pub enum ModerationCmd {
     },
     /// Lift a member's ban (kind 9041)
     Unban {
-        /// Target member pubkey (hex)
+        /// Target member pubkey (hex or npub)
         #[arg(long)]
         pubkey: String,
     },
@@ -1858,7 +1858,7 @@ pub enum ModerationCmd {
         after_help = "Examples:\n  buzz moderation timeout --pubkey <HEX> --expires-in 3600\n  buzz moderation timeout --pubkey <HEX> --expires-at 1783500000 --reason \"cool off\""
     )]
     Timeout {
-        /// Target member pubkey (hex)
+        /// Target member pubkey (hex or npub)
         #[arg(long)]
         pubkey: String,
         /// Timeout duration in seconds from now
@@ -1873,7 +1873,7 @@ pub enum ModerationCmd {
     },
     /// Clear a member's timeout early (kind 9043)
     Untimeout {
-        /// Target member pubkey (hex)
+        /// Target member pubkey (hex or npub)
         #[arg(long)]
         pubkey: String,
     },

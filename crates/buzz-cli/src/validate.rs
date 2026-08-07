@@ -35,6 +35,22 @@ pub fn validate_hex64(s: &str) -> Result<(), CliError> {
     Ok(())
 }
 
+/// Normalize a Nostr public key to 64-character lowercase hex.
+///
+/// Accepts either a 64-character hex key or a bech32 `npub1…` key, matching
+/// the format flexibility already offered by `messages send --mention`.
+/// Returns `CliError::Usage` on failure.
+pub fn normalize_pubkey(s: &str) -> Result<String, CliError> {
+    let trimmed = s.trim();
+    nostr::PublicKey::parse(trimmed)
+        .map(|pk| pk.to_hex())
+        .map_err(|_| {
+            CliError::Usage(format!(
+                "must be a 64-character hex pubkey or an npub1… key: {trimmed}"
+            ))
+        })
+}
+
 /// Validate a git repo identifier: `[a-zA-Z0-9._-]{1,64}`, no leading dots, no `..`.
 pub fn validate_repo_id(s: &str) -> Result<(), CliError> {
     if s.is_empty() || s.len() > 64 {
@@ -254,6 +270,54 @@ mod tests {
         hex.push('z'); // 'z' is not a hex digit
         let err = validate_hex64(&hex).unwrap_err();
         assert!(matches!(err, CliError::Usage(_)));
+    }
+
+    // --- normalize_pubkey ---
+
+    const NPUB: &str = "npub1hpztltw5k2krlx7run3hguengt3q6hcw0rq83vv2ctup38h7rq7qxnqw57";
+    const NPUB_HEX: &str = "b844bfadd4b2ac3f9bc3e4e374733342e20d5f0e78c078b18ac2f8189efe183c";
+
+    #[test]
+    fn normalize_pubkey_accepts_hex() {
+        assert_eq!(normalize_pubkey(NPUB_HEX).unwrap(), NPUB_HEX);
+    }
+
+    #[test]
+    fn normalize_pubkey_accepts_npub() {
+        assert_eq!(normalize_pubkey(NPUB).unwrap(), NPUB_HEX);
+    }
+
+    #[test]
+    fn normalize_pubkey_trims_whitespace() {
+        assert_eq!(normalize_pubkey(&format!("  {NPUB}\n")).unwrap(), NPUB_HEX);
+    }
+
+    #[test]
+    fn normalize_pubkey_rejects_bad_bech32_checksum() {
+        // Last data character flipped — valid charset, invalid checksum.
+        let corrupted = format!("{}0", &NPUB[..NPUB.len() - 1]);
+        let err = normalize_pubkey(&corrupted).unwrap_err();
+        assert!(matches!(err, CliError::Usage(_)));
+    }
+
+    #[test]
+    fn normalize_pubkey_rejects_nsec() {
+        let err =
+            normalize_pubkey("nsec1vl029mgpspedva04g90vltkh6fvh240zqtv9k0t9af8935ke9laqsnlfe5")
+                .unwrap_err();
+        assert!(matches!(err, CliError::Usage(_)));
+    }
+
+    #[test]
+    fn normalize_pubkey_rejects_garbage() {
+        assert!(matches!(
+            normalize_pubkey("not-a-key").unwrap_err(),
+            CliError::Usage(_)
+        ));
+        assert!(matches!(
+            normalize_pubkey("").unwrap_err(),
+            CliError::Usage(_)
+        ));
     }
 
     // --- validate_content_size ---
